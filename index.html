@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>4'lü Seri — Şınav • Mekik • Plank • Dambıl</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          },
+          colors: {
+            appbg: '#0f1115',
+            cardbg: '#181b22',
+            cardborder: '#262b36',
+            insetbg: '#12151b',
+            skyaccent: '#38bdf8',
+            greenok: '#22c55e',
+            orangewarm: '#f59e0b',
+            purpleacc: '#a78bfa'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="bg-appbg text-[#eef1f6] min-h-screen flex justify-center p-4 antialiased selection:bg-skyaccent/30">
+  <div class="w-full max-w-[480px] pb-12">
+
+    <!-- HEADER: Title, Today Date & Streak Badge -->
+    <header class="flex items-center justify-between mb-4">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight text-white">4'lü Seri</h1>
+        <p id="todayLabel" class="text-xs text-[#8b94a7] mt-0.5 capitalize"></p>
+      </div>
+      <div class="bg-cardbg border border-cardborder px-3.5 py-2 rounded-2xl text-center min-w-[82px] shadow-sm">
+        <strong id="streakCount" class="block text-lg font-bold text-orangewarm leading-tight">0</strong>
+        <span class="text-[10px] font-medium tracking-wider text-[#8b94a7] uppercase">Gün Seri</span>
+      </div>
+    </header>
+
+    <!-- PROGRESS CARD -->
+    <section class="bg-cardbg border border-cardborder rounded-2xl p-4 mb-3.5 shadow-sm">
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="text-sm font-semibold text-white">Bugünkü İlerleme</span>
+        <span id="completionText" class="text-xs font-medium text-[#8b94a7] tabular-nums">0 / 12 set</span>
+      </div>
+      <div class="w-full h-2.5 bg-insetbg rounded-full overflow-hidden">
+        <div id="progressFill" class="h-full bg-greenok rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
+      </div>
+    </section>
+
+    <!-- 1) ŞINAV -->
+    <section class="bg-cardbg border border-cardborder rounded-2xl p-4 mb-3.5 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 class="text-base font-semibold text-white">💪 Şınav</h2>
+        <span id="pushupTargetBadge" class="text-xs font-medium text-skyaccent bg-skyaccent/15 px-2.5 py-1 rounded-full whitespace-nowrap">3 × 10 tekrar</span>
+      </div>
+      <div id="pushupSets" class="grid grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- 2) MEKİK -->
+    <section class="bg-cardbg border border-cardborder rounded-2xl p-4 mb-3.5 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 class="text-base font-semibold text-white">🔥 Mekik</h2>
+        <span id="situpTargetBadge" class="text-xs font-medium text-skyaccent bg-skyaccent/15 px-2.5 py-1 rounded-full whitespace-nowrap">3 × 15 tekrar</span>
+      </div>
+      <div id="situpSets" class="grid grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- 3) PLANK -->
+    <section class="bg-cardbg border border-cardborder rounded-2xl p-4 mb-3.5 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 class="text-base font-semibold text-white">⏱️ Plank</h2>
+        <span id="plankTargetBadge" class="text-xs font-medium text-skyaccent bg-skyaccent/15 px-2.5 py-1 rounded-full whitespace-nowrap">3 × 30 sn</span>
+      </div>
+      <div id="plankSets" class="grid grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- 4) DAMBIL -->
+    <section class="bg-cardbg border border-cardborder rounded-2xl p-4 mb-3.5 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 class="text-base font-semibold text-white">🏋️ Dambıl</h2>
+        <span id="dumbbellTargetBadge" class="text-xs font-medium text-purpleacc bg-purpleacc/15 px-2.5 py-1 rounded-full whitespace-nowrap">3 × 12 tekrar • 5 kg</span>
+      </div>
+      <!-- Move Selection Tabs -->
+      <div id="dumbbellTabs" class="flex flex-wrap gap-1.5 mb-3">
+        <button type="button" data-move="Biceps Curl" onclick="selectDumbbellMove('Biceps Curl')" class="move-tab px-2.5 py-1.5 rounded-full text-xs border transition cursor-pointer">Biceps Curl</button>
+        <button type="button" data-move="Shoulder Press" onclick="selectDumbbellMove('Shoulder Press')" class="move-tab px-2.5 py-1.5 rounded-full text-xs border transition cursor-pointer">Shoulder Press</button>
+        <button type="button" data-move="Bent-Over Row" onclick="selectDumbbellMove('Bent-Over Row')" class="move-tab px-2.5 py-1.5 rounded-full text-xs border transition cursor-pointer">Row (Sırt)</button>
+        <button type="button" data-move="Goblet Squat" onclick="selectDumbbellMove('Goblet Squat')" class="move-tab px-2.5 py-1.5 rounded-full text-xs border transition cursor-pointer">Squat</button>
+      </div>
+      <div id="dumbbellSets" class="grid grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- TIMER CARD -->
+    <section class="bg-cardbg border border-cardborder rounded-2xl p-4 mb-3.5 shadow-sm">
+      <div class="flex flex-col items-center gap-3">
+        <div id="timerDisplay" class="text-5xl font-bold tabular-nums tracking-wide text-white">00:45</div>
+        <p id="timerLabel" class="text-xs text-[#8b94a7] -mt-1.5">Mola veya Plank sayacı</p>
+        <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+          <button type="button" onclick="setTimer(30, 'Plank (30 sn)')" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#20242e] border border-cardborder text-[#eef1f6] hover:bg-[#2a303d] active:scale-95 transition cursor-pointer">30 sn</button>
+          <button type="button" onclick="setTimer(45, 'Mola (45 sn)')" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#20242e] border border-cardborder text-[#eef1f6] hover:bg-[#2a303d] active:scale-95 transition cursor-pointer">45 sn</button>
+          <button type="button" onclick="setTimer(60, 'Mola / Plank (60 sn)')" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#20242e] border border-cardborder text-[#eef1f6] hover:bg-[#2a303d] active:scale-95 transition cursor-pointer">60 sn</button>
+          <button type="button" id="startPauseBtn" onclick="toggleTimer()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-skyaccent text-[#08121a] hover:brightness-110 active:scale-95 transition cursor-pointer">Başlat</button>
+          <button type="button" onclick="resetTimer()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#20242e] border border-cardborder text-[#eef1f6] hover:bg-[#2a303d] active:scale-95 transition cursor-pointer">Sıfırla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5) SON 7 GÜN WEEKLY OVERVIEW GRID -->
+    <section class="bg-cardbg border border-cardborder rounded-2xl p-4 mb-3.5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-semibold text-white">Son 7 Gün</h2>
+        <button type="button" onclick="toggleHistory()" class="text-xs font-medium text-skyaccent hover:underline cursor-pointer">
+          Geçmişi Gör
+        </button>
+      </div>
+      <div id="weekGrid" class="grid grid-cols-7 gap-1.5"></div>
+    </section>
+
+    <!-- 5.5) HISTORY PANEL (Hidden by default) -->
+    <section id="historyCard" class="hidden bg-cardbg border border-cardborder rounded-2xl p-4 mb-3.5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-semibold text-white">Geçmiş Kayıtlar</h2>
+        <button type="button" onclick="toggleHistory()" class="text-xs font-medium text-[#8b94a7] hover:text-white cursor-pointer">
+          Kapat
+        </button>
+      </div>
+      <div id="historyList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+    </section>
+
+    <!-- 6) EDITABLE TARGETS PANEL (Hidden by default) -->
+    <section id="settingsCard" class="hidden bg-cardbg border border-cardborder rounded-2xl p-4 mb-3.5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-semibold text-white">Günlük Hedefleri Düzenle</h2>
+      </div>
+      <div class="space-y-2.5 text-sm">
+        <div class="flex items-center justify-between gap-2">
+          <label for="inPushup" class="text-[#d1d5db]">Şınav (set başına tekrar)</label>
+          <input id="inPushup" type="number" min="1" max="100" class="w-20 bg-insetbg border border-cardborder text-white rounded-xl py-1.5 px-2 text-center focus:outline-none focus:border-skyaccent" />
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <label for="inSitup" class="text-[#d1d5db]">Mekik (set başına tekrar)</label>
+          <input id="inSitup" type="number" min="1" max="200" class="w-20 bg-insetbg border border-cardborder text-white rounded-xl py-1.5 px-2 text-center focus:outline-none focus:border-skyaccent" />
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <label for="inPlank" class="text-[#d1d5db]">Plank (set başına saniye)</label>
+          <input id="inPlank" type="number" min="10" max="300" step="5" class="w-20 bg-insetbg border border-cardborder text-white rounded-xl py-1.5 px-2 text-center focus:outline-none focus:border-skyaccent" />
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <label for="inDumbbell" class="text-[#d1d5db]">Dambıl (set başına tekrar)</label>
+          <input id="inDumbbell" type="number" min="1" max="100" class="w-20 bg-insetbg border border-cardborder text-white rounded-xl py-1.5 px-2 text-center focus:outline-none focus:border-skyaccent" />
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <label for="inWeight" class="text-[#d1d5db]">Dambıl Ağırlığı (kg)</label>
+          <input id="inWeight" type="number" min="1" max="50" step="0.5" class="w-20 bg-insetbg border border-cardborder text-white rounded-xl py-1.5 px-2 text-center focus:outline-none focus:border-skyaccent" />
+        </div>
+      </div>
+      <div class="flex gap-2 mt-4">
+        <button type="button" onclick="saveSettings()" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-skyaccent text-[#08121a] hover:brightness-110 active:scale-95 transition cursor-pointer">Kaydet</button>
+        <button type="button" onclick="toggleSettings()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#20242e] border border-cardborder text-[#eef1f6] hover:bg-[#2a303d] transition cursor-pointer">Kapat</button>
+      </div>
+    </section>
+
+    <!-- FOOTER ACTIONS -->
+    <footer class="flex items-center justify-between px-1 pt-1">
+      <button type="button" onclick="toggleSettings()" class="text-xs font-medium text-[#8b94a7] underline underline-offset-4 hover:text-white transition py-2 cursor-pointer">
+        Hedefleri Değiştir
+      </button>
+      <button type="button" onclick="saveToday()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-greenok text-[#052e16] hover:brightness-110 active:scale-95 transition cursor-pointer">
+        Bugünü Kaydet
+      </button>
+    </footer>
+  </div>
+
+  <!-- Save Confirmation Toast (No alert/confirm) -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-greenok text-[#052e16] text-xs font-bold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+    Bugün kaydedildi!
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'dortlu_seri_v1';
+    const DEFAULT_TARGETS = {
+      pushup: 10,
+      situp: 15,
+      plank: 30,
+      dumbbell: 12,
+      dumbbellWeight: 5
+    };
+
+    function getTodayKey() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            targets: { ...DEFAULT_TARGETS, ...(parsed.targets || {}) },
+            days: parsed.days || {}
+          };
+        }
+      } catch (e) {
+        console.warn('localStorage okunamadı:', e);
+      }
+      return { targets: { ...DEFAULT_TARGETS }, days: {} };
+    }
+
+    function saveData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.warn('localStorage kaydedilemedi:', e);
+      }
+    }
+
+    let state = loadData();
+    const todayKey = getTodayKey();
+
+    function ensureDay(key) {
+      if (!state.days[key]) {
+        state.days[key] = {
+          pushup: [false, false, false],
+          situp: [false, false, false],
+          plank: [false, false, false],
+          dumbbell: [false, false, false],
+          dumbbellMove: 'Biceps Curl'
+        };
+      }
+      if (!state.days[key].dumbbell) state.days[key].dumbbell = [false, false, false];
+      if (!state.days[key].dumbbellMove) state.days[key].dumbbellMove = 'Biceps Curl';
+      return state.days[key];
+    }
+
+    function countDone(dayObj) {
+      if (!dayObj) return 0;
+      return [
+        ...(dayObj.pushup || []),
+        ...(dayObj.situp || []),
+        ...(dayObj.plank || []),
+        ...(dayObj.dumbbell || [])
+      ].filter(Boolean).length;
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      const d = new Date();
+      for (let i = 0; i < 365; i++) {
+        const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        const done = countDone(state.days[key]);
+        if (done === 12) {
+          streak++;
+        } else if (i === 0) {
+          // Bugün henüz bitmediyse seriyi koru
+        } else {
+          break;
+        }
+        d.setDate(d.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function selectDumbbellMove(moveName) {
+      const day = ensureDay(todayKey);
+      day.dumbbellMove = moveName;
+      saveData(state);
+      renderAll();
+    }
+
+    function renderExercise(id, key, unitLabel) {
+      const container = document.getElementById(id);
+      if (!container) return;
+      const day = ensureDay(todayKey);
+      const targetVal = state.targets[key];
+      container.innerHTML = '';
+
+      day[key].forEach((isDone, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isDone
+          ? 'bg-greenok/15 border border-greenok text-greenok rounded-xl py-3 px-2 flex flex-col items-center justify-center gap-1 transition active:scale-95 cursor-pointer'
+          : 'bg-insetbg border border-cardborder text-[#eef1f6] hover:border-skyaccent/60 rounded-xl py-3 px-2 flex flex-col items-center justify-center gap-1 transition active:scale-95 cursor-pointer';
+
+        const title = document.createElement('span');
+        title.className = 'text-sm font-semibold';
+        title.textContent = `${idx + 1}. Set`;
+
+        const sub = document.createElement('span');
+        sub.className = isDone ? 'text-[11px] font-medium text-[#86efac]' : 'text-[11px] text-[#8b94a7]';
+        sub.textContent = isDone ? '✓ Yapıldı' : `${targetVal} ${unitLabel}`;
+
+        btn.appendChild(title);
+        btn.appendChild(sub);
+
+        btn.addEventListener('click', () => {
+          day[key][idx] = !day[key][idx];
+          saveData(state);
+          renderAll();
+          if (day[key][idx]) {
+            setTimer(45, 'Mola (45 sn)');
+          }
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function renderWeek() {
+      const grid = document.getElementById('weekGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      const dayNames = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        const done = countDone(state.days[key]);
+
+        const pill = document.createElement('div');
+        if (done === 12) {
+          pill.className = 'bg-greenok/15 border border-greenok rounded-xl py-2 px-1 text-center text-[11px] text-[#86efac]';
+        } else if (done > 0) {
+          pill.className = 'bg-insetbg border border-orangewarm rounded-xl py-2 px-1 text-center text-[11px] text-orangewarm';
+        } else {
+          pill.className = 'bg-insetbg border border-cardborder rounded-xl py-2 px-1 text-center text-[11px] text-[#8b94a7]';
+        }
+
+        const label = document.createElement('div');
+        label.textContent = dayNames[d.getDay()];
+
+        const val = document.createElement('strong');
+        val.className = 'block mt-0.5 text-xs font-bold text-white';
+        val.textContent = `${done}/12`;
+
+        pill.appendChild(label);
+        pill.appendChild(val);
+        grid.appendChild(pill);
+      }
+    }
+
+    function renderAll() {
+      const d = new Date();
+      const day = ensureDay(todayKey);
+      document.getElementById('todayLabel').textContent = d.toLocaleDateString('tr-TR', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      document.getElementById('pushupTargetBadge').textContent = `3 × ${state.targets.pushup} tekrar`;
+      document.getElementById('situpTargetBadge').textContent = `3 × ${state.targets.situp} tekrar`;
+      document.getElementById('plankTargetBadge').textContent = `3 × ${state.targets.plank} sn`;
+      document.getElementById('dumbbellTargetBadge').textContent = `3 × ${state.targets.dumbbell} tekrar • ${state.targets.dumbbellWeight} kg`;
+
+      document.querySelectorAll('#dumbbellTabs .move-tab').forEach(tab => {
+        const isActive = tab.dataset.move === day.dumbbellMove;
+        tab.className = isActive
+          ? 'move-tab px-2.5 py-1.5 rounded-full text-xs border border-purpleacc bg-purpleacc/20 text-purpleacc font-semibold transition cursor-pointer'
+          : 'move-tab px-2.5 py-1.5 rounded-full text-xs border border-cardborder bg-insetbg text-[#8b94a7] hover:text-white transition cursor-pointer';
+      });
+
+      renderExercise('pushupSets', 'pushup', 'tekrar');
+      renderExercise('situpSets', 'situp', 'tekrar');
+      renderExercise('plankSets', 'plank', 'sn');
+      renderExercise('dumbbellSets', 'dumbbell', 'tekrar');
+
+      const done = countDone(day);
+      document.getElementById('completionText').textContent = `${done} / 12 set`;
+      document.getElementById('progressFill').style.width = `${(done / 12) * 100}%`;
+      document.getElementById('streakCount').textContent = calculateStreak();
+
+      renderWeek();
+      renderHistory();
+    }
+
+    // Toggle History panel visibility
+    function toggleHistory() {
+      const card = document.getElementById('historyCard');
+      card.classList.toggle('hidden');
+      if (!card.classList.contains('hidden')) {
+        renderHistory();
+      }
+    }
+
+    // Render all saved days in reverse chronological order
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      if (!list) return;
+      list.innerHTML = '';
+
+      const keys = Object.keys(state.days)
+        .filter(k => countDone(state.days[k]) > 0 || state.days[k].saved)
+        .sort((a, b) => b.localeCompare(a));
+
+      if (keys.length === 0) {
+        list.innerHTML = '<p class="text-xs text-[#8b94a7] text-center py-3">Henüz kayıtlı bir gün yok.</p>';
+        return;
+      }
+
+      keys.forEach(key => {
+        const dayObj = state.days[key];
+        const done = countDone(dayObj);
+        const [y, m, d] = key.split('-').map(Number);
+        const dateObj = new Date(y, m - 1, d);
+        const dateLabel = dateObj.toLocaleDateString('tr-TR', {
+          day: 'numeric', month: 'long', year: 'numeric', weekday: 'short'
+        });
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-insetbg border border-cardborder rounded-xl px-3 py-2.5';
+
+        const left = document.createElement('div');
+        const title = document.createElement('div');
+        title.className = 'text-xs font-semibold text-white capitalize';
+        title.textContent = dateLabel;
+
+        const sub = document.createElement('div');
+        sub.className = 'text-[11px] text-[#8b94a7] mt-0.5';
+        sub.textContent = `Dambıl: ${dayObj.dumbbellMove || 'Biceps Curl'}`;
+
+        left.appendChild(title);
+        left.appendChild(sub);
+
+        const badge = document.createElement('span');
+        badge.className = done === 12
+          ? 'text-xs font-bold text-greenok bg-greenok/15 px-2.5 py-1 rounded-full tabular-nums whitespace-nowrap'
+          : 'text-xs font-bold text-orangewarm bg-orangewarm/15 px-2.5 py-1 rounded-full tabular-nums whitespace-nowrap';
+        badge.textContent = `${done}/12`;
+
+        row.appendChild(left);
+        row.appendChild(badge);
+        list.appendChild(row);
+      });
+    }
+
+    // Countdown Timer Logic
+    let timerSeconds = 45;
+    let initialTimerSeconds = 45;
+    let timerInterval = null;
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+      document.getElementById('startPauseBtn').textContent = timerInterval ? 'Duraklat' : 'Başlat';
+    }
+
+    function setTimer(sec, label) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      initialTimerSeconds = sec;
+      timerSeconds = sec;
+      document.getElementById('timerLabel').textContent = label || 'Sayaç hazır';
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        updateTimerUI();
+        return;
+      }
+      if (timerSeconds <= 0) timerSeconds = initialTimerSeconds;
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerSeconds = 0;
+          document.getElementById('timerLabel').textContent = 'Süre doldu!';
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        }
+        updateTimerUI();
+      }, 1000);
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = initialTimerSeconds;
+      updateTimerUI();
+    }
+
+    // Editable Targets Settings
+    function toggleSettings() {
+      const card = document.getElementById('settingsCard');
+      card.classList.toggle('hidden');
+      if (!card.classList.contains('hidden')) {
+        document.getElementById('inPushup').value = state.targets.pushup;
+        document.getElementById('inSitup').value = state.targets.situp;
+        document.getElementById('inPlank').value = state.targets.plank;
+        document.getElementById('inDumbbell').value = state.targets.dumbbell;
+        document.getElementById('inWeight').value = state.targets.dumbbellWeight;
+      }
+    }
+
+    function saveSettings() {
+      const p = parseInt(document.getElementById('inPushup').value, 10);
+      const s = parseInt(document.getElementById('inSitup').value, 10);
+      const pl = parseInt(document.getElementById('inPlank').value, 10);
+      const db = parseInt(document.getElementById('inDumbbell').value, 10);
+      const w = parseFloat(document.getElementById('inWeight').value);
+
+      if (p > 0) state.targets.pushup = p;
+      if (s > 0) state.targets.situp = s;
+      if (pl >= 10) state.targets.plank = pl;
+      if (db > 0) state.targets.dumbbell = db;
+      if (w > 0) state.targets.dumbbellWeight = w;
+
+      saveData(state);
+      toggleSettings();
+      renderAll();
+    }
+
+    // Save Today & show toast confirmation
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    function saveToday() {
+      const day = ensureDay(todayKey);
+      day.saved = true;
+      day.savedAt = new Date().toISOString();
+      saveData(state);
+      renderAll();
+      showToast('Bugün kaydedildi! Geçmişten görebilirsin.');
+    }
+
+    // Initialize app on load
+    renderAll();
+    updateTimerUI();
+  </script>
+</body>
+</html>
